@@ -1,48 +1,36 @@
-# CEC115-Live｜臺灣選舉與公投查詢 V6.2.1
+# CEC115-Live V7.0｜臺灣選舉與公投查詢
 
-非官方選舉查詢工具。115 年地方選舉及公民投票使用原有 2026 年封存資料；歷年選舉與公投使用 V6.0.4 標準化資料庫匯出結果（截至 2025 年）。兩者獨立，不將封存結果宣稱為正式公告結果。
+非官方工具。2026 地方選舉與公投為暫存資料，尚未核對中選會正式公告；歷年資料截至 2025 年，另有年份待確認的來源。
 
-[網站](https://jason910727.github.io/CEC115-Live/) · [中選會](https://vote.cec.gov.tw/home/zh-TW/) · [歷史資料庫](https://db.cec.gov.tw/ElecTable/)
+## 啟動與部署
 
-## 部署
+本包已包含全部歷史 JSON，不需要 SQLite 或另行匯出。解壓後在根目錄執行 `python -m http.server 8000`，開啟 `http://localhost:8000/`。GitHub Pages 應使用完整新版本替換舊版專案（不要只覆蓋，否則舊索引及 data/2026 會殘留）。保留原有 Worker 設定及 Git 設定。即時工具為公開頁面，並非權限隔離。
 
-1. 解壓縮完整專案。執行 `Run_Export.bat`，輸入本機 `special_v604/standard_v604.sqlite` 完整路徑（或執行 `python tools/export_history.py --db "完整路徑"`）。本包未包含該資料庫或匯出後的歷史 JSON。
-2. 確認 `data/catalog.json` 及各選舉資料目錄產生。使用 `python -m http.server 8000`，瀏覽 `http://localhost:8000/` 測試。
-3. 將專案根目錄及匯出的 `data/` 部署至 GitHub Pages。SQLite 不必上傳。保留原 Worker 設定。
+## 結構
 
-## 檔案結構
+- `index.html`：2026 地方選舉暫存查詢。
+- `referendum.html`：2026 公投暫存查詢。
+- `history.html`：歷年選舉、公投及補充資料。
+- `quality.html`：離線品質清單，按年份、分類、類型及關鍵字篩選，直接定位 JSON。
+- `tools.html`：管理工具入口；`admin_index.html`、`index_real.html`、`progress.html`、`error_filter.html`、`cec-test.html` 保留原用途。
+- `style.css`：共用樣式；`assets/css/`：個別頁面功能樣式；`assets/js/`：程式及共享清冊／地圖宣告。
+- `current/2026/`：2026 獨立暫存結果、原始 ZIP、匹配紀錄、設定及狀態。
+- `data/catalog.json`：歷年年度索引；`data/{year}/index.json`、`data/{year}/{id}/`：年度索引及選舉資料。
+- `data/unknown/`：年份待查證來源，不強制歸年。
+- `maps/`：原始地圖。
+- `quality/issues.json`、`quality/issues.csv`、`quality/summary.json`：品質報告；`quality/browser-test.json`：離線瀏覽器檢查結果。
+- `tools/audit_data.py`：Python 標準函式庫離線資料掃描工具，執行 `python tools/audit_data.py` 更新報告。
 
-| 路徑 | 用途 |
-|---|---|
-| `index.html` | 115 年地方選舉 |
-| `referendum.html` | 115 年公民投票 |
-| `history.html` | 歷年選舉與公投 |
-| `style.css` | 共用樣式及導覽 |
-| `tools.html` | 管理與測試工具入口 |
-| `admin_index.html`、`index_real.html` | 原有管理及即時介面 |
-| `progress.html`、`error_filter.html`、`cec-test.html` | 原有回報、異常及連線測試 |
-| `tools/export_history.py`、`Run_Export.bat` | 歷史資料匯出工具 |
-| `data/catalog.json` | 年度總索引及品質摘要 |
-| `data/{year}/index.json` | 年度選舉索引 |
-| `data/{year}/{id}/` | 選舉統計及補充資料（穩定識別碼） |
-| `data/unknown/` | 年份待確認的來源 |
-| `config.json` | 2026 年原有模式設定（archive/live） |
-| `data/2026/` | 原有封存資料及原始 ZIP |
-| `audit.json` | 原有匹配紀錄 |
-| `maps/` | 原有地圖資料（未修改） |
+## 2026 正式歸檔流程
 
-## 資料限制
+2026-12-06 為建議複查日，並非中選會公告日期的保證。不按照時間自動歸檔。待確認中選會正式結果後：
 
-- 原有封存結果匹配 8,901/8,906 選區；5 個未匹配選區見 audit.json。此比例不是開票回報率。未核對的當選狀態不予標示，不以排名推定。2026 公投使用封存模式。
-- 歷史資料以 V6.0.4 收錄範圍為準，並非完整歷年選舉清單。年份未確認者獨立分類。歷史頁先顯示行政區彙總，不提供全部投開票所明細。
-- 待查證紀錄不代表已確認錯誤。可定位的紀錄向上標記行政區、選舉及年份；無法定位者僅標記來源組。不同選舉變體可能共用來源組標記，不應將標記數視為獨立錯誤數。
-- 歷史行政區依當年來源代碼及名稱，不使用現行地圖推定歷史疆界。共同投票區域不得重複分配票數。
-- 管理工具保留原有行為，並非安全隔離；公開部署時任何訪客都能開啟。即時查詢可能消耗 Worker 配額。
+1. 保存正式資料來源網址、公告日期、下載日期、原始檔與 SHA-256。保留 `current/2026/all.zip` 原有快照。
+2. 核對正式選區、候選人號次、姓名、得票、當選狀態、公投結果、五筆未匹配資料及統計層級；未核實者不得用排名推定。
+3. 按歷史資料結構建立 `data/2026/index.json` 和各選舉 ID 資料夾（不得直接移動暫存格式的 results.json 當歷史格式）。
+4. 確認 `files`、`geos`、`votes`、`profiles`、`referendum`、`extra.json` 及補充資料符合歷史格式，再加入 `data/catalog.json` 的 2026 項目。更新歷史頁年份文字、首頁狀態及 `current/2026/status.json`。
+5. 執行品質掃描、瀏覽器測試、比對正式來源；完成後部署。
 
-## 維護
+## 查核範圍與限制
 
-人工查核後更新標準化資料庫，再重新匯出歷史 JSON。2026 正式結果另行核對後更新，未來選舉重新確認官方網址、選區、格式與 Worker 相容性。保留原始來源及版本紀錄。
-
-## V6.2.1 年度目錄遷移
-
-覆蓋本更新包四個檔案後重新執行匯出。確認歷史頁正常後，可自行移除舊 `history_data/`；工具不會自動刪除任何舊資料。`data/2026/` 與 `maps/` 保持原樣。各選舉以原有識別碼的 SHA-256 前20碼命名，避免同年度補選覆蓋。年度品質數為來源組標記合計，可能重複。
+原始歷史 JSON、2026 結果及 ZIP 未修改。已移除經比對完全相同的根目錄 catalog.json 和 2024 重複 index.json。品質標記包含來源既有疑義及新增算術、索引、重複鍵、負值等檢查；可能存在重複紀錄，不代表獨立錯誤或官方錯誤。record 為零起算的陣列索引，既有疑義指 extra.json 的 issues；算術或計數檢查指 detail 中的資料類型。未取得正式來源及原始歷史 SQLite，無法核實每筆票數或重建歷史匯出器。管理頁保留原有即時查詢行為；連線測試改為手動。所有十頁已透過 Chromium 離線注入本地資源測試載入，歷史、品質、公投各做一項選單操作；環境禁止 localhost 瀏覽，實際 HTTP 部署及外部 Worker 查詢未測試。

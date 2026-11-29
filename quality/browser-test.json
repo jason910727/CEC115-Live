@@ -1,0 +1,42 @@
+[
+  {
+    "page": "admin_index.html",
+    "errors": []
+  },
+  {
+    "page": "cec-test.html",
+    "errors": []
+  },
+  {
+    "page": "error_filter.html",
+    "errors": []
+  },
+  {
+    "page": "history.html",
+    "errors": []
+  },
+  {
+    "page": "index.html",
+    "errors": []
+  },
+  {
+    "page": "index_real.html",
+    "errors": []
+  },
+  {
+    "page": "progress.html",
+    "errors": []
+  },
+  {
+    "page": "quality.html",
+    "errors": []
+  },
+  {
+    "page": "referendum.html",
+    "errors": []
+  },
+  {
+    "page": "tools.html",
+    "errors": []
+  }
+]
