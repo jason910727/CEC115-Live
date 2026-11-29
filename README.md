@@ -1,4 +1,4 @@
-# CEC115-Live V7.1｜臺灣選舉與公投查詢
+# CEC115-Live V7.2｜臺灣選舉與公投查詢
 
 非官方工具。2026 地方選舉與公投為暫存資料，尚未核對中選會正式公告；歷年資料截至 2025 年，另有年份待確認的來源。
 
@@ -18,8 +18,8 @@
 - `data/catalog.json`：歷年年度索引；`data/{year}/index.json`、`data/{year}/{id}/`：年度索引及選舉資料。
 - `data/unknown/`：年份待查證來源，不強制歸年。
 - `maps/`：原始地圖。
-- `quality/issues.json`、`quality/issues.csv`、`quality/summary.json`：品質報告；`quality/browser-test.json`：離線瀏覽器檢查結果。
-- `tools/audit_data.py`：Python 標準函式庫離線資料掃描工具，執行 `python tools/audit_data.py` 更新報告。
+- `quality/issues.json`：唯一疑義清單，CSV 及統計即時計算；`quality/browser-test.json`：離線瀏覽器檢查結果。
+- `tools/audit_data.py`：Python 標準函式庫離線資料掃描工具，執行 `python tools/audit_data.py` 產生候選疑義（不覆寫清單）。
 
 ## 2026 正式歸檔流程
 
@@ -33,8 +33,10 @@
 
 ## 查核範圍與限制
 
-原始歷史 JSON、2026 結果及 ZIP 未修改。已移除經比對完全相同的根目錄 catalog.json 和 2024 重複 index.json。品質標記包含來源既有疑義及新增算術、索引、重複鍵、負值等檢查；可能存在重複紀錄，不代表獨立錯誤或官方錯誤。record 為零起算的陣列索引，既有疑義指 extra.json 的 issues；算術或計數檢查指 detail 中的資料類型。未取得正式來源及原始歷史 SQLite，無法核實每筆票數或重建歷史匯出器。管理頁保留原有即時查詢行為；連線測試改為手動。所有十頁已透過 Chromium 離線注入本地資源測試載入，歷史、品質、公投各做一項選單操作；環境禁止 localhost 瀏覽，實際 HTTP 部署及外部 Worker 查詢未測試。
+原始歷史得票、投票概況、公投資料檔、2026 結果及 ZIP 未修改；索引與補充檔已移除冗餘疑義欄位。已移除經比對完全相同的根目錄 catalog.json 和 2024 重複 index.json。品質標記包含來源既有疑義及新增算術、索引、重複鍵、負值等檢查；可能存在重複紀錄，不代表獨立錯誤或官方錯誤。record 為零起算的陣列索引，既有疑義指遷移前 extra.json 的 issues（原始內容保存在 legacy）；算術或計數檢查指 detail 中的資料類型。未取得正式來源及原始歷史 SQLite，無法核實每筆票數或重建歷史匯出器。管理頁保留原有即時查詢行為；連線測試改為手動。所有十頁已透過 Chromium 離線注入本地資源測試載入，歷史、品質、公投各做一項選單操作；環境禁止 localhost 瀏覽，實際 HTTP 部署及外部 Worker 查詢未測試。
 
-## V7.1 資料更正
+## V7.2 資料更正與結案
 
-先從 quality.html 確認 path、target、record 和 locator；既有疑義的 record 指 extra.json 的 issues，並非目標票數陣列索引。開啟目標 JSON 核對實際陣列及索引。取得正式來源後，使用 `python tools/correct_data.py --help`。工具預設只預覽，加 `--apply` 才寫入，並在 quality/corrections.json 記錄原值、新值、理由、來源及雜湊。僅支援歷年 JSON 的單一純量欄位；結構、索引、2026 暫存及跨層級總計須另行人工核對。修改後執行 `python tools/audit_data.py`，檢查相關行政區總計。既有來源疑義及年度 flags 不會自動移除；不可把修正單一數值視為疑義已結案。完成後透過 GitHub Desktop 提交所有變更。
+所有疑義只在 `quality/issues.json` 維護。以品質頁搜尋 ID，找到 JSON 中的紀錄，修改 `status`、`resolution`、`resolved_at`，保留原始紀錄。`pending`、`reviewing`、`unknown` 顯示警告；`corrected`、`verified`、`duplicate` 結案。若票數錯誤，先改目標資料；可選用 `tools/correct_data.py` 留存原值及新值。既有疑義的 record 為舊 issues 陣列索引，原內容保存在 legacy，不是票數索引。來源未核實不得結案。重新開啟頁面即可取得新版統計。日常不用 Actions 或 Python。主動掃描產生 `quality/audit-candidates.json`，人工核對後才新增到正式清單；掃描不會自動結案或重開已結案項目。
+
+一次性遷移：備份目前 V7.0/7.1，覆蓋遷移工具及新版前端，再執行 `python tools/migrate_quality.py`。程式先掃描現有資料，保留既有疑義，再移除冗餘欄位及舊 CSV/摘要。若使用已遷移的更新包，不必再執行。不要覆蓋已自行修改的 extra/index 資料，應使用遷移工具處理自己的版本。

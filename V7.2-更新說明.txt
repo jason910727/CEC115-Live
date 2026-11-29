@@ -1,0 +1,1 @@
+適用 V7.0/V7.1 的原始版本。若已自行修改歷史索引或補充檔，使用遷移工具包而非此預先遷移包。覆蓋同名檔後刪除 quality/summary.json 與 quality/issues.csv；其餘原始檔保留。

@@ -57,8 +57,11 @@ def main():
   except Exception as ex:add('結構錯誤',p,'invalid_json',str(ex))
  out=ROOT/'quality';out.mkdir(exist_ok=True)
  summary=dict(json_files=json_count,history_files=files,elections=sum(y['count'] for y in catalog),rows=dict(rows),categories=dict(categories),kinds=dict(collections.Counter(x['kind'] for x in issues)),current_groups=len(result),issues=len(issues))
- (out/'summary.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2),encoding='utf8');(out/'issues.json').write_text(json.dumps(issues,ensure_ascii=False,separators=(',',':')),encoding='utf8')
- with (out/'issues.csv').open('w',encoding='utf-8-sig',newline='') as f:
-  w=csv.DictWriter(f,fieldnames=['kind','year','title','category','path','target','locator','record','source','detail','current','alternative']);w.writeheader();w.writerows(issues)
+ import argparse
+ parser=argparse.ArgumentParser(description='Generate candidate findings only; never overwrite the central issue ledger.')
+ parser.add_argument('--output',default=str(out/'audit-candidates.json'))
+ args=parser.parse_args(); dest=Path(args.output).resolve()
+ if dest==(out/'issues.json').resolve():raise SystemExit('Refusing to overwrite central issue ledger')
+ dest.write_text(json.dumps(issues,ensure_ascii=False,indent=2),encoding='utf8')
  print(summary)
 if __name__=='__main__':main()
